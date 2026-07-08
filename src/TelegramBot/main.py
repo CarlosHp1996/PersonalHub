@@ -1,8 +1,9 @@
 # main.py
 import logging
 import sys
-from telegram.ext import ApplicationBuilder, CommandHandler
-from bot.handlers import bill_handler, start_handler, market_handler, weather_handler
+from telegram.ext import Application, ApplicationBuilder, CommandHandler
+from bot.handlers import bill_handler, start_handler, market_handler, weather_handler, report_handler
+from scheduler.jobs import setup_scheduler
 from config import settings
 
 logging.basicConfig(
@@ -14,10 +15,17 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+async def _post_init(app: Application):
+    """Runs once the event loop is up: start the APScheduler for the morning report."""
+    scheduler = setup_scheduler(app.bot)
+    scheduler.start()
+    app.bot_data["scheduler"] = scheduler
+    logger.info("Morning report scheduler started.")
+
 def main():
     logger.info("Initializing Telegram Bot...")
-    
-    app = ApplicationBuilder().token(settings.TELEGRAM_BOT_TOKEN).build()
+
+    app = ApplicationBuilder().token(settings.TELEGRAM_BOT_TOKEN).post_init(_post_init).build()
 
     # Register handlers
     app.add_handler(CommandHandler("start", start_handler.handle))
@@ -28,6 +36,7 @@ def main():
     app.add_handler(CommandHandler("crypto", market_handler.crypto))
     app.add_handler(CommandHandler("dollar", market_handler.dollar))
     app.add_handler(CommandHandler("weather", weather_handler.current_weather))
+    app.add_handler(CommandHandler("report", report_handler.send_report))
 
     logger.info("Telegram Bot started. Polling...")
     # run_polling() is a synchronous blocking method that manages the asyncio loop internally

@@ -97,6 +97,13 @@ built (per service), verification status (build + tests, and whether a live
 run was possible), the branch/PR, and the next phase. See
 [.reports/](.reports/) for prior reports.
 
+## MCP servers & plugins
+
+Project MCP servers are configured in [`.mcp.json`](.mcp.json) (github, postgres,
+context7). Setup, prerequisites, tokens, the optional Telegram MCP and recommended
+plugins are documented in [.claude/MCP-SETUP.md](.claude/MCP-SETUP.md). Secrets are
+read from env vars, never committed.
+
 ## Available subagents (`.claude/agents/`)
 
 Delegate specialized work to these when it helps:

@@ -119,9 +119,12 @@ Delegate specialized work to these when it helps:
 
 ## Status & gotchas
 
-- **Done:** Phase 1 (infra), Phase 2 (.NET Bills CRUD), Phase 3 (Python bot
-  foundation), Phase 4 (Market & Weather aggregation).
-- **Next:** Phase 5 (Morning Report).
+- **Done:** Phases 1–9 — infra, .NET Bills CRUD, Python bot foundation,
+  Market & Weather aggregation, Morning Report, Alerts & RabbitMQ, Polymarket
+  Tracker, Testing & Quality, CI pipeline.
+- **Deferred:** rest of Phase 9 (VPS provisioning, Nginx/Certbot, CD pipeline)
+  — no server yet, local-only for now.
+- **Next:** Phase 10 (Final Polish — README, diagrams, portfolio readiness).
 - A full end-to-end run needs Docker Desktop running (Postgres for EF/Hangfire,
   Redis for cache). If Docker is down, rely on `dotnet build`/`dotnet test` and
   `pytest`, and say so in the report.

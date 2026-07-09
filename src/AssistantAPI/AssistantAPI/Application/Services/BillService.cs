@@ -17,12 +17,12 @@ public class BillService : IBillService
     public async Task<BillListResponse> GetAllAsync(BillStatus? status = null)
     {
         var bills = await _repository.GetAllAsync(status);
-        
+
         var responseData = bills.Select(MapToResponse).ToList();
 
         var pendingBills = bills.Where(b => b.Status == BillStatus.Pending).ToList();
         var overdueBills = bills.Where(b => b.Status == BillStatus.Overdue || (b.Status == BillStatus.Pending && b.IsOverdue)).ToList();
-        
+
         var summary = new BillSummary(
             TotalPending: pendingBills.Count,
             TotalOverdue: overdueBills.Count,
@@ -73,7 +73,7 @@ public class BillService : IBillService
 
         bill.MarkAsPaid();
         var updated = await _repository.UpdateAsync(bill);
-        
+
         return MapToResponse(updated);
     }
 

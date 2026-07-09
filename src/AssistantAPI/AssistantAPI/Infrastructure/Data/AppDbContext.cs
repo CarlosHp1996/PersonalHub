@@ -16,14 +16,16 @@ public class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<Bill>(e => {
+        modelBuilder.Entity<Bill>(e =>
+        {
             e.HasKey(b => b.Id);
             e.Property(b => b.Name).HasMaxLength(255).IsRequired();
             e.Property(b => b.Amount).HasPrecision(10, 2);
             e.Property(b => b.Status).HasConversion<string>();
         });
 
-        modelBuilder.Entity<MarketSnapshot>(e => {
+        modelBuilder.Entity<MarketSnapshot>(e =>
+        {
             e.HasKey(m => m.Id);
             e.Property(m => m.Symbol).HasMaxLength(20).IsRequired();
             e.Property(m => m.Price).HasPrecision(20, 8);
@@ -32,7 +34,8 @@ public class AppDbContext : DbContext
             e.HasIndex(m => new { m.Symbol, m.CapturedAt });
         });
 
-        modelBuilder.Entity<Alert>(e => {
+        modelBuilder.Entity<Alert>(e =>
+        {
             e.HasKey(a => a.Id);
             e.Property(a => a.Message).HasMaxLength(1000).IsRequired();
             e.Property(a => a.Status).HasConversion<string>();
@@ -42,7 +45,8 @@ public class AppDbContext : DbContext
         // Polymarket tables are written directly by the Python tracker (raw SQL,
         // snake_case) and only read here — column names are mapped explicitly to
         // match ARCHITECTURE.md §6 rather than relying on EF's PascalCase default.
-        modelBuilder.Entity<PolymarketPosition>(e => {
+        modelBuilder.Entity<PolymarketPosition>(e =>
+        {
             e.ToTable("polymarket_positions");
             e.HasKey(p => p.Id);
             e.Property(p => p.Id).HasColumnName("id");
@@ -59,7 +63,8 @@ public class AppDbContext : DbContext
             e.HasIndex(p => new { p.Status, p.SnapshottedAt });
         });
 
-        modelBuilder.Entity<PolymarketTrade>(e => {
+        modelBuilder.Entity<PolymarketTrade>(e =>
+        {
             e.ToTable("polymarket_trades");
             e.HasKey(t => t.Id);
             e.Property(t => t.Id).HasColumnName("id");
@@ -80,7 +85,8 @@ public class AppDbContext : DbContext
             e.HasIndex(t => t.MatchedAt);
         });
 
-        modelBuilder.Entity<PolymarketOrder>(e => {
+        modelBuilder.Entity<PolymarketOrder>(e =>
+        {
             e.ToTable("polymarket_orders");
             e.HasKey(o => o.Id);
             e.Property(o => o.Id).HasColumnName("id");

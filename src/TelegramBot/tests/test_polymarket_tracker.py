@@ -1,11 +1,12 @@
 import json
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock
+
 import services.polymarket_tracker as pt
 from services.polymarket_tracker import (
     PolymarketTracker,
-    is_configured,
     build_portfolio_summary,
     build_position_cache_entry,
+    is_configured,
 )
 
 POSITIONS = [

@@ -1,7 +1,9 @@
 # bot/handlers/report_handler.py
 import logging
+
 from telegram import Update
 from telegram.ext import ContextTypes
+
 from services.morning_report import generate_and_send
 
 logger = logging.getLogger(__name__)

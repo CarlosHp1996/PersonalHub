@@ -2,20 +2,23 @@
 import asyncio
 import logging
 import sys
+
 from telegram.ext import Application, ApplicationBuilder, CommandHandler
+
 from bot.handlers import (
     bill_handler,
-    start_handler,
     market_handler,
-    weather_handler,
-    report_handler,
-    reminder_handler,
     polymarket_handler,
+    reminder_handler,
+    report_handler,
+    start_handler,
+    weather_handler,
 )
-from scheduler.jobs import setup_scheduler
-from consumers.alert_consumer import start_alert_consumer
-from services.polymarket_tracker import PolymarketTracker, is_configured as polymarket_configured
 from config import settings
+from consumers.alert_consumer import start_alert_consumer
+from scheduler.jobs import setup_scheduler
+from services.polymarket_tracker import PolymarketTracker
+from services.polymarket_tracker import is_configured as polymarket_configured
 
 logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",

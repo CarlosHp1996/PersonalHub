@@ -1,9 +1,11 @@
 # bot/handlers/market_handler.py
 import logging
+
 from telegram import Update
 from telegram.ext import ContextTypes
+
+from bot.formatters.market_formatter import format_crypto, format_fx, format_market
 from services.api_client import api_client
-from bot.formatters.market_formatter import format_market, format_crypto, format_fx
 
 logger = logging.getLogger(__name__)
 

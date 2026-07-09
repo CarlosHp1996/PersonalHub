@@ -1,9 +1,11 @@
 # bot/handlers/weather_handler.py
 import logging
+
 from telegram import Update
 from telegram.ext import ContextTypes
-from services.api_client import api_client
+
 from bot.formatters.weather_formatter import format_weather
+from services.api_client import api_client
 
 logger = logging.getLogger(__name__)
 

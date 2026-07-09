@@ -1,5 +1,4 @@
-import pytest
-from bot.formatters.market_formatter import format_market, format_crypto, format_fx
+from bot.formatters.market_formatter import format_crypto, format_fx, format_market
 from bot.formatters.weather_formatter import format_weather
 
 

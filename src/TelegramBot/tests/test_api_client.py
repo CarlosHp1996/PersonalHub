@@ -1,7 +1,9 @@
-import pytest
 import httpx
-from services.api_client import api_client
+import pytest
+
 from config import settings
+from services.api_client import api_client
+
 
 @pytest.mark.asyncio
 async def test_get_calls_correct_url(mocker):

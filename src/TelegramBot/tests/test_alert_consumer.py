@@ -1,4 +1,5 @@
 import json
+
 from consumers.alert_consumer import parse_alert_message
 
 

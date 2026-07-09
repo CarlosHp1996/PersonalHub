@@ -33,6 +33,11 @@ builder.Host.UseSerilog();
 var configuration = builder.Configuration;
 var postgresConnection = configuration.GetConnectionString("Postgres");
 
+// Infrastructure that needs live brokers/DB (RabbitMQ, Hangfire, migrations) is
+// skipped under the "Testing" environment so integration tests can boot the app
+// with an in-memory database and no external services.
+var isTesting = builder.Environment.IsEnvironment("Testing");
+
 // Database
 builder.Services.AddDbContext<AppDbContext>(opt =>
     opt.UseNpgsql(postgresConnection));
@@ -83,28 +88,31 @@ builder.Services.AddScoped<MarketRefreshJob>();
 builder.Services.AddScoped<AlertDispatcherJob>();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateBillRequestValidator>();
 
-// MassTransit + RabbitMQ — publishes alert notifications consumed by the Python bot
-builder.Services.AddMassTransit(x =>
+if (!isTesting)
 {
-    x.UsingRabbitMq((_, cfg) =>
+    // MassTransit + RabbitMQ — publishes alert notifications consumed by the Python bot
+    builder.Services.AddMassTransit(x =>
     {
-        cfg.Host(
-            configuration["RabbitMQ:Host"] ?? "localhost",
-            h =>
-            {
-                h.Username(configuration["RabbitMQ:User"] ?? "guest");
-                h.Password(configuration["RabbitMQ:Password"] ?? "guest");
-            });
+        x.UsingRabbitMq((_, cfg) =>
+        {
+            cfg.Host(
+                configuration["RabbitMQ:Host"] ?? "localhost",
+                h =>
+                {
+                    h.Username(configuration["RabbitMQ:User"] ?? "guest");
+                    h.Password(configuration["RabbitMQ:Password"] ?? "guest");
+                });
+        });
     });
-});
 
-// Hangfire (Postgres-backed scheduler)
-builder.Services.AddHangfire(cfg => cfg
-    .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
-    .UseSimpleAssemblyNameTypeSerializer()
-    .UseRecommendedSerializerSettings()
-    .UsePostgreSqlStorage(o => o.UseNpgsqlConnection(postgresConnection)));
-builder.Services.AddHangfireServer();
+    // Hangfire (Postgres-backed scheduler)
+    builder.Services.AddHangfire(cfg => cfg
+        .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+        .UseSimpleAssemblyNameTypeSerializer()
+        .UseRecommendedSerializerSettings()
+        .UsePostgreSqlStorage(o => o.UseNpgsqlConnection(postgresConnection)));
+    builder.Services.AddHangfireServer();
+}
 
 var app = builder.Build();
 
@@ -118,17 +126,23 @@ app.MapWeatherEndpoints();
 app.MapAlertEndpoints();
 app.MapPolymarketEndpoints();
 
-app.UseHangfireDashboard("/hangfire");
-
-// Auto-migrate on startup (dev only — use proper migration strategy in prod)
-using (var scope = app.Services.CreateScope())
+if (!isTesting)
 {
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.Migrate();
+    app.UseHangfireDashboard("/hangfire");
+
+    // Auto-migrate on startup (dev only — use proper migration strategy in prod)
+    using (var scope = app.Services.CreateScope())
+    {
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        db.Database.Migrate();
+    }
+
+    // Recurring jobs
+    RecurringJob.AddOrUpdate<MarketRefreshJob>("market-refresh", j => j.ExecuteAsync(), "*/1 * * * *");
+    RecurringJob.AddOrUpdate<AlertDispatcherJob>("alert-dispatcher", j => j.ExecuteAsync(), "*/30 * * * * *");
 }
 
-// Recurring jobs
-RecurringJob.AddOrUpdate<MarketRefreshJob>("market-refresh", j => j.ExecuteAsync(), "*/1 * * * *");
-RecurringJob.AddOrUpdate<AlertDispatcherJob>("alert-dispatcher", j => j.ExecuteAsync(), "*/30 * * * * *");
-
 app.Run();
+
+// Exposed for WebApplicationFactory in integration tests.
+public partial class Program { }

@@ -3,6 +3,7 @@ from datetime import datetime
 from bot.formatters.bill_formatter import escape_markdown
 from bot.formatters.market_formatter import format_market
 from bot.formatters.weather_formatter import format_weather
+from bot.formatters.polymarket_formatter import format_portfolio as format_polymarket_portfolio
 
 
 def _ok(value) -> bool:
@@ -39,11 +40,13 @@ def _news_section(news) -> str:
     return "\n".join(lines)
 
 
-def build_report(market, bills, weather, news, now: datetime | None = None) -> str:
+def build_report(market, bills, weather, news, polymarket=None, now: datetime | None = None) -> str:
     """
     Builds the full morning-report message (MarkdownV2). Each argument may be a
     dict (success), None, or an Exception (from asyncio.gather return_exceptions);
     every section degrades to "Indisponível" instead of failing the whole report.
+    `polymarket` additionally degrades to "Indisponível" on its own when the
+    tracker has no Polymarket credentials configured (see polymarket_formatter).
     """
     now = now or datetime.now()
     date_str = escape_markdown(now.strftime("%d/%m/%Y"))
@@ -56,6 +59,8 @@ def build_report(market, bills, weather, news, now: datetime | None = None) -> s
         _bills_section(bills),
         "",
         format_weather(weather) if _ok(weather) else "🌤️ *Clima*\n_Indisponível_",
+        "",
+        format_polymarket_portfolio(polymarket) if _ok(polymarket) else "🎯 *Polymarket*\n_Indisponível_",
         "",
         _news_section(news),
         "",

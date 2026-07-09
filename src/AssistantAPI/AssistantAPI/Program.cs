@@ -77,6 +77,8 @@ builder.Services.AddScoped<IAlertService, AlertService>();
 builder.Services.AddScoped<IAlertPublisher, AlertPublisher>();
 builder.Services.AddScoped<IMarketAggregatorService, MarketAggregatorService>();
 builder.Services.AddScoped<IWeatherAggregatorService, WeatherAggregatorService>();
+builder.Services.AddScoped<IPolymarketRepository, PolymarketRepository>();
+builder.Services.AddScoped<IPolymarketService, PolymarketService>();
 builder.Services.AddScoped<MarketRefreshJob>();
 builder.Services.AddScoped<AlertDispatcherJob>();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateBillRequestValidator>();
@@ -114,6 +116,7 @@ app.MapBillEndpoints();
 app.MapMarketEndpoints();
 app.MapWeatherEndpoints();
 app.MapAlertEndpoints();
+app.MapPolymarketEndpoints();
 
 app.UseHangfireDashboard("/hangfire");
 

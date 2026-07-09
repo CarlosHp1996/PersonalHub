@@ -10,9 +10,11 @@ from bot.handlers import (
     weather_handler,
     report_handler,
     reminder_handler,
+    polymarket_handler,
 )
 from scheduler.jobs import setup_scheduler
 from consumers.alert_consumer import start_alert_consumer
+from services.polymarket_tracker import PolymarketTracker, is_configured as polymarket_configured
 from config import settings
 
 logging.basicConfig(
@@ -37,6 +39,27 @@ async def _post_init(app: Application):
     )
     logger.info("Alert consumer task started.")
 
+    # Polymarket tracker: always started, but it no-ops (logs a warning and
+    # returns) when credentials aren't configured — commands then report
+    # "indisponível" instead of crashing. Postgres persistence is best-effort:
+    # if the pool can't be created, the tracker still caches to Redis.
+    import redis.asyncio as aioredis
+
+    redis_client = aioredis.Redis(host=settings.REDIS_HOST, port=settings.REDIS_PORT, decode_responses=True)
+    db_pool = None
+    if polymarket_configured():
+        try:
+            import asyncpg
+
+            db_pool = await asyncpg.create_pool(settings.POSTGRES_DSN)
+        except Exception as e:
+            logger.warning("Polymarket tracker: could not connect to Postgres, cache-only mode: %s", e)
+
+    tracker = PolymarketTracker(redis_client, db_pool)
+    app.bot_data["polymarket_tracker"] = tracker
+    app.bot_data["polymarket_task"] = asyncio.create_task(tracker.start())
+    logger.info("Polymarket tracker task started (configured=%s).", polymarket_configured())
+
 def main():
     logger.info("Initializing Telegram Bot...")
 
@@ -53,6 +76,10 @@ def main():
     app.add_handler(CommandHandler("weather", weather_handler.current_weather))
     app.add_handler(CommandHandler("report", report_handler.send_report))
     app.add_handler(CommandHandler("reminder", reminder_handler.create_reminder))
+    app.add_handler(CommandHandler("polymarket", polymarket_handler.portfolio_summary))
+    app.add_handler(CommandHandler("positions", polymarket_handler.list_positions))
+    app.add_handler(CommandHandler("pnl", polymarket_handler.pnl_summary))
+    app.add_handler(CommandHandler("trades", polymarket_handler.recent_trades))
 
     logger.info("Telegram Bot started. Polling...")
     # run_polling() is a synchronous blocking method that manages the asyncio loop internally

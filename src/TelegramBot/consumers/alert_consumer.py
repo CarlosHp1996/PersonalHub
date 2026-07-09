@@ -2,9 +2,11 @@
 import asyncio
 import json
 import logging
+
 import aio_pika
-from config import settings
+
 from bot.formatters.bill_formatter import escape_markdown
+from config import settings
 
 logger = logging.getLogger(__name__)
 

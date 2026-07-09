@@ -1,6 +1,6 @@
 from bot.formatters.polymarket_formatter import (
-    format_portfolio,
     format_pnl,
+    format_portfolio,
     format_positions,
     format_trades,
 )

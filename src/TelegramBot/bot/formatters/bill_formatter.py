@@ -1,6 +1,7 @@
 # bot/formatters/bill_formatter.py
 from datetime import datetime
 
+
 def format_bills(data: dict) -> str:
     """
     Formats the response from GET /api/bills into a readable Telegram message.

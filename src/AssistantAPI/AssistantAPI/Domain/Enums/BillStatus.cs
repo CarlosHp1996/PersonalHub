@@ -1,8 +1,8 @@
 namespace AssistantAPI.Domain.Enums;
 
-public enum BillStatus 
-{ 
-    Pending, 
-    Paid, 
-    Overdue 
+public enum BillStatus
+{
+    Pending,
+    Paid,
+    Overdue
 }

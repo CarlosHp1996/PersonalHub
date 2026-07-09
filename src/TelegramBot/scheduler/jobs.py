@@ -1,7 +1,9 @@
 # scheduler/jobs.py
 import logging
+
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.cron import CronTrigger
+
 from config import settings
 from services.morning_report import generate_and_send
 

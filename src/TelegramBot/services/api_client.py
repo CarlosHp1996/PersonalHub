@@ -1,6 +1,8 @@
 # services/api_client.py
 import httpx
+
 from config import settings
+
 
 class AssistantApiClient:
     def __init__(self):

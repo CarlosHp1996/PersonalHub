@@ -1,5 +1,5 @@
-import pytest
 from bot.formatters.bill_formatter import format_bills
+
 
 def test_format_bills_empty():
     data = {"data": [], "summary": {}}

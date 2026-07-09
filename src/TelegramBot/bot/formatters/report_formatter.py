@@ -1,9 +1,10 @@
 # bot/formatters/report_formatter.py
 from datetime import datetime
+
 from bot.formatters.bill_formatter import escape_markdown
 from bot.formatters.market_formatter import format_market
-from bot.formatters.weather_formatter import format_weather
 from bot.formatters.polymarket_formatter import format_portfolio as format_polymarket_portfolio
+from bot.formatters.weather_formatter import format_weather
 
 
 def _ok(value) -> bool:

@@ -1,9 +1,10 @@
 # services/morning_report.py
 import asyncio
 import logging
+
+from bot.formatters.report_formatter import build_report
 from services.api_client import api_client
 from services.news_digest import get_top_news
-from bot.formatters.report_formatter import build_report
 
 logger = logging.getLogger(__name__)
 

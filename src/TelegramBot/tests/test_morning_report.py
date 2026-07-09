@@ -1,4 +1,5 @@
 from unittest.mock import AsyncMock, patch
+
 import services.morning_report as mr
 
 MARKET = {"crypto": {}, "fx": {}, "metals": {}}

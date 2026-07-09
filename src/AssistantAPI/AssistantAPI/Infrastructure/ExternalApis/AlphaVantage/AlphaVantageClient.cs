@@ -1,8 +1,8 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
 using AssistantAPI.Application.DTOs;
-using Microsoft.Extensions.Options;
 using AssistantAPI.Infrastructure.ExternalApis;
+using Microsoft.Extensions.Options;
 
 namespace AssistantAPI.Infrastructure.ExternalApis.AlphaVantage;
 

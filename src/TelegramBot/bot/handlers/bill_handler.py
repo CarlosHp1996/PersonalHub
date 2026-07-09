@@ -1,9 +1,11 @@
 # bot/handlers/bill_handler.py
 import logging
+
 from telegram import Update
 from telegram.ext import ContextTypes
+
+from bot.formatters.bill_formatter import escape_markdown, format_bills
 from services.api_client import api_client
-from bot.formatters.bill_formatter import format_bills, escape_markdown
 
 logger = logging.getLogger(__name__)
 

@@ -12,6 +12,13 @@ class Settings(BaseSettings):
     RABBITMQ_USER: str = "guest"
     RABBITMQ_PASSWORD: str = "guest"
 
+    REDIS_HOST: str = "localhost"
+    REDIS_PORT: int = 6379
+
+    # Used by the Polymarket tracker to persist position/trade/order history
+    # (same database the .NET API reads from — see ARCHITECTURE.md §6).
+    POSTGRES_DSN: str = "postgresql://postgres:postgres@localhost:5432/personalhub"
+
     POLYMARKET_API_KEY: str = ""
     POLYMARKET_API_SECRET: str = ""
     POLYMARKET_API_PASSPHRASE: str = ""

@@ -4,11 +4,30 @@ import services.morning_report as mr
 MARKET = {"crypto": {}, "fx": {}, "metals": {}}
 BILLS = {"data": [], "summary": {"totalPending": 0, "totalOverdue": 0, "totalAmountDue": 0.0}}
 WEATHER = {"city": "Londrina", "temperatureC": 25, "condition": "Céu limpo", "humidity": 50, "windSpeedKmh": 10}
+POLYMARKET = {"totalValueUsd": 0, "openPositions": 0, "updatedAt": None}
+
+
+def _fake_get(responses):
+    """Path-keyed fake for api_client.get — robust regardless of gather scheduling order."""
+    async def _get(path, params=None):
+        if path not in responses:
+            raise AssertionError(f"unexpected path: {path}")
+        result = responses[path]
+        if isinstance(result, Exception):
+            raise result
+        return result
+    return _get
 
 
 async def test_generate_and_send_sends_message_when_all_services_succeed():
     bot = AsyncMock()
-    with patch.object(mr.api_client, "get", new=AsyncMock(side_effect=[MARKET, BILLS, WEATHER])), \
+    responses = {
+        "/api/market/summary": MARKET,
+        "/api/bills": BILLS,
+        "/api/weather/current": WEATHER,
+        "/api/polymarket/portfolio": POLYMARKET,
+    }
+    with patch.object(mr.api_client, "get", new=AsyncMock(side_effect=_fake_get(responses))), \
          patch.object(mr, "get_top_news", new=AsyncMock(return_value=[{"title": "T", "source": "S"}])):
         await mr.generate_and_send(bot, 123)
 
@@ -20,8 +39,13 @@ async def test_generate_and_send_sends_message_when_all_services_succeed():
 
 async def test_generate_and_send_still_sends_when_one_service_fails():
     bot = AsyncMock()
-    # First gathered call (market) raises; the report must still be sent.
-    with patch.object(mr.api_client, "get", new=AsyncMock(side_effect=[Exception("market down"), BILLS, WEATHER])), \
+    responses = {
+        "/api/market/summary": Exception("market down"),
+        "/api/bills": BILLS,
+        "/api/weather/current": WEATHER,
+        "/api/polymarket/portfolio": POLYMARKET,
+    }
+    with patch.object(mr.api_client, "get", new=AsyncMock(side_effect=_fake_get(responses))), \
          patch.object(mr, "get_top_news", new=AsyncMock(return_value=[])):
         await mr.generate_and_send(bot, 123)
 

@@ -15,14 +15,15 @@ async def generate_and_send(bot, chat_id: int):
     not abort the whole report.
     """
     try:
-        market, bills, weather, news = await asyncio.gather(
+        market, bills, weather, polymarket, news = await asyncio.gather(
             api_client.get("/api/market/summary"),
             api_client.get("/api/bills", params={"status": "pending"}),
             api_client.get("/api/weather/current"),
+            api_client.get("/api/polymarket/portfolio"),
             get_top_news(),
             return_exceptions=True,
         )
-        message = build_report(market, bills, weather, news)
+        message = build_report(market, bills, weather, news, polymarket)
         await bot.send_message(chat_id=chat_id, text=message, parse_mode="MarkdownV2")
         logger.info("Morning report sent to chat %s", chat_id)
     except Exception as e:

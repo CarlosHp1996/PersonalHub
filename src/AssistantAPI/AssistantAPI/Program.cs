@@ -13,9 +13,11 @@ using AssistantAPI.Infrastructure.ExternalApis.CoinGecko;
 using AssistantAPI.Infrastructure.ExternalApis.OpenMeteo;
 using AssistantAPI.Infrastructure.ExternalApis.OpenWeatherMap;
 using AssistantAPI.Infrastructure.Jobs;
+using AssistantAPI.Infrastructure.Messaging.Publishers;
 using FluentValidation;
 using Hangfire;
 using Hangfire.PostgreSql;
+using MassTransit;
 using Microsoft.EntityFrameworkCore;
 using Polly;
 using Serilog;
@@ -70,10 +72,29 @@ builder.Services.AddHttpClient<IOpenWeatherMapClient, OpenWeatherMapClient>(c =>
 // DI
 builder.Services.AddScoped<IBillRepository, BillRepository>();
 builder.Services.AddScoped<IBillService, BillService>();
+builder.Services.AddScoped<IAlertRepository, AlertRepository>();
+builder.Services.AddScoped<IAlertService, AlertService>();
+builder.Services.AddScoped<IAlertPublisher, AlertPublisher>();
 builder.Services.AddScoped<IMarketAggregatorService, MarketAggregatorService>();
 builder.Services.AddScoped<IWeatherAggregatorService, WeatherAggregatorService>();
 builder.Services.AddScoped<MarketRefreshJob>();
+builder.Services.AddScoped<AlertDispatcherJob>();
 builder.Services.AddValidatorsFromAssemblyContaining<CreateBillRequestValidator>();
+
+// MassTransit + RabbitMQ — publishes alert notifications consumed by the Python bot
+builder.Services.AddMassTransit(x =>
+{
+    x.UsingRabbitMq((_, cfg) =>
+    {
+        cfg.Host(
+            configuration["RabbitMQ:Host"] ?? "localhost",
+            h =>
+            {
+                h.Username(configuration["RabbitMQ:User"] ?? "guest");
+                h.Password(configuration["RabbitMQ:Password"] ?? "guest");
+            });
+    });
+});
 
 // Hangfire (Postgres-backed scheduler)
 builder.Services.AddHangfire(cfg => cfg
@@ -92,6 +113,7 @@ app.MapGet("/health", () => Results.Ok(new { status = "healthy", timestamp = Dat
 app.MapBillEndpoints();
 app.MapMarketEndpoints();
 app.MapWeatherEndpoints();
+app.MapAlertEndpoints();
 
 app.UseHangfireDashboard("/hangfire");
 
@@ -104,5 +126,6 @@ using (var scope = app.Services.CreateScope())
 
 // Recurring jobs
 RecurringJob.AddOrUpdate<MarketRefreshJob>("market-refresh", j => j.ExecuteAsync(), "*/1 * * * *");
+RecurringJob.AddOrUpdate<AlertDispatcherJob>("alert-dispatcher", j => j.ExecuteAsync(), "*/30 * * * * *");
 
 app.Run();

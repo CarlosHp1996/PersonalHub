@@ -9,6 +9,7 @@ public class AppDbContext : DbContext
 
     public DbSet<Bill> Bills => Set<Bill>();
     public DbSet<MarketSnapshot> MarketSnapshots => Set<MarketSnapshot>();
+    public DbSet<Alert> Alerts => Set<Alert>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -26,6 +27,13 @@ public class AppDbContext : DbContext
             e.Property(m => m.Currency).HasMaxLength(5).IsRequired();
             e.Property(m => m.Source).HasMaxLength(50);
             e.HasIndex(m => new { m.Symbol, m.CapturedAt });
+        });
+
+        modelBuilder.Entity<Alert>(e => {
+            e.HasKey(a => a.Id);
+            e.Property(a => a.Message).HasMaxLength(1000).IsRequired();
+            e.Property(a => a.Status).HasConversion<string>();
+            e.HasIndex(a => new { a.Status, a.TriggerAt });
         });
     }
 }
